@@ -1,0 +1,66 @@
+name: Import 1.2.2 release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    if: github.repository == 'CC081/stellar-port'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download public source zip
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 -o /tmp/source.zip "https://aka.doubaocdn.com/s/Jg87zU0g1q"
+          ls -lh /tmp/source.zip
+          unzip -q /tmp/source.zip -d /tmp/source
+
+      - name: Copy source to repository root
+        run: |
+          set -euo pipefail
+          cp -a /tmp/source/stellar-port-main/. .
+          find . -name '.gitkeep' -delete
+
+      - name: Download release bundle
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 -o /tmp/bundle.zip "https://aka.doubaocdn.com/s/8GlzD0MhLh"
+          unzip -q /tmp/bundle.zip -d /tmp/bundle
+          mkdir -p release
+          cp -a /tmp/bundle/. release/
+
+      - name: Commit imported files
+        run: |
+          set -euo pipefail
+          rm -f .github/workflows/import-release.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "release: 星港中枢 公测版 1.2.2 源码、APK 与安装包"
+          git push origin HEAD:main
+
+      - name: Create GitHub release v1.2.2
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.2.2 >/dev/null 2>&1; then
+            echo "release v1.2.2 already exists"
+          else
+            gh release create v1.2.2 \
+              --title "星港中枢 公测版 1.2.2" \
+              --notes "星港中枢（Stellar Port）公测版 1.2.2：我的设备布局修订、彻底移除屏幕共享与投屏、手机上线实时识别、安全中心流量雷达与信任来源。内含源码、ZIP/TAR 安装包、Android APK、使用说明与 6 张预览图。" \
+              "release/stellar-port-beta1.2.2-public.zip" \
+              "release/stellar-port-beta1.2.2.tar.gz" \
+              "release/StellarPort-公测版1.2.2-android.apk"
+          fi
