@@ -1,0 +1,15 @@
+{
+  "name": "stellar-port",
+  "version": "5.2.2-beta.1",
+  "private": true,
+  "description": "星港中枢 · 多服务器与网站管理面板（公测版 1.2.2；含手机 APK、磨砂透镜底部导航、一键部署、已有个人域名、互通与流量雷达）",
+  "main": "server/app.js",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server/app.js",
+    "setup": "node server/setup.js",
+    "smoke": "node scripts/smoke-test.mjs"
+  }
+}

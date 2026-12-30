@@ -1,0 +1,16 @@
+{
+  "name": "星港中枢 · Stellar Port",
+  "short_name": "星港中枢",
+  "description": "星港中枢 公测版 1.2.2 · 管理自己的服务器、网站和应用",
+  "lang": "zh-CN",
+  "start_url": "/#/matrix",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c0b0d",
+  "theme_color": "#0e0d0c",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

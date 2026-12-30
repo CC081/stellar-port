@@ -1,0 +1,19 @@
+# 星港中枢 systemd 单元参考文件（install.sh 会自动按实际路径生成 /etc/systemd/system/xy-panel.service）
+[Unit]
+Description=Stellar Port - multi-node server Description=Xiaoyuan Panel - Ubuntu server manager for cloudnest site matrix panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/xy-panel
+EnvironmentFile=-/opt/xy-panel/deploy/xy-panel.env
+ExecStart=/usr/bin/node server/app.js
+Restart=on-failure
+RestartSec=3
+KillMode=mixed
+TimeoutStopSec=8
+
+[Install]
+WantedBy=multi-user.target
