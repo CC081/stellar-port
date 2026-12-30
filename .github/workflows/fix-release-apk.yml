@@ -1,0 +1,36 @@
+name: Fix release APK asset name
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    if: github.repository == 'CC081/stellar-port'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload clean-named APK and checksums
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cp "release/StellarPort-公测版1.2.2-android.apk" /tmp/StellarPort-beta1.2.2-android.apk
+          gh release upload v1.2.2 /tmp/StellarPort-beta1.2.2-android.apk --clobber
+          gh release upload v1.2.2 release/SHA256SUMS.txt --clobber
+          gh release delete-asset v1.2.2 "StellarPort-.1.2.2-android.apk" -y || true
+      - name: Remove this temporary workflow
+        run: |
+          set -euo pipefail
+          rm -f .github/workflows/fix-release-apk.yml
+          rmdir .github/workflows 2>/dev/null || true
+          rmdir .github 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: clean release fix workflow" || true
+          git push origin HEAD:main
